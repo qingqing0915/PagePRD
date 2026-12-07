@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<!-- ★★  PagePrd 单菜单骨架模板  ★★
+      用法：复制本文件 → 替换下面所有 ★替换点 → 得到目标系统的第一版原型。
+      加第二个菜单时，见 references/add-menu-checklist.md —— 必须改在同一个文件里，不要新建文件。
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>★替换点1：系统英文名 原型</title>
+<!-- Tailwind CDN 源：只作为构建输入；scripts/build-offline.js 会把预编译 CSS 内联到 template.html -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Vue 3 CDN 源：只作为构建输入；离线产物使用 assets/vue.global.js 内联 -->
+<script src="https://unpkg.com/vue@3.5.44/dist/vue.global.js"></script>
+
+<style>
+  body{font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:4px}
+  ::-webkit-scrollbar-track{background:transparent}
+  .flash{animation:fl 1.6s ease;border-radius:6px}
+  @keyframes fl{0%,100%{outline:2px solid transparent}25%{outline:2px solid #F59E0B}70%{outline:2px solid #F59E0B}}
+  .flashbg{animation:flb 1.6s ease;border-radius:6px}
+  @keyframes flb{0%,100%{background:transparent}25%{background:#FEF3C7}70%{background:#FEF3C7}}
+  .fade-enter-active,.fade-leave-active{transition:opacity .2s}
+  .fade-enter-from,.fade-leave-to{opacity:0}
+  .badge{position:absolute;top:-8px;right:-8px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:rgba(37,99,235,.92);color:#fff;font-size:11px;line-height:18px;text-align:center;cursor:pointer;box-shadow:0 2px 6px rgba(37,99,235,.35);z-index:10}
+  .badge-in{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:rgba(37,99,235,.92);color:#fff;font-size:10px;line-height:16px;cursor:pointer}
+  /* 编辑模式 */
+  .only-edit{display:none !important}
+  .editing .only-edit{display:inline-flex !important}
+  .editing [data-edit]{background:#FFFBE6;outline:1px dashed #FCD34D;outline-offset:2px;border-radius:4px}
+  [data-edit]:focus{outline:2px solid #2563EB;background:#fff}
+  /* V2.0 懒渲染：说明区功能点卡片超多时，视口外卡片跳过渲染，滚动更顺（左侧原型已用 v-if 按菜单懒挂载） */
+  .fn{border:1px solid #E2E8F0;border-radius:10px;background:#fff;padding:10px 12px;margin-bottom:8px;cursor:pointer;content-visibility:auto;contain-intrinsic-size:auto 200px}
+  .fn:hover{border-color:#93C5FD}
+  .fn-t{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+  .fn .num{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 4px;border-radius:10px;background:#EFF6FF;color:#1D4ED8;font-size:11px;font-weight:700}
+  .fn-name{font-weight:600;color:#1E293B;font-size:13px}
+  .sub{display:flex;gap:8px;margin-bottom:6px}
+  .sub-k{flex:0 0 78px;font-size:11px;color:#475569;background:#F1F5F9;border-radius:4px;height:20px;line-height:20px;text-align:center;margin-top:1px}
+  .sub-v{flex:1;min-width:0;font-size:12px;color:#475569}
+  .spec-tb{width:100%;font-size:11px;background:#fff;border:1px solid #E2E8F0;border-radius:6px;border-collapse:collapse}
+  .spec-tb th{background:#F8FAFC;color:#334155;font-weight:600;text-align:left;padding:5px 6px;border-bottom:1px solid #E2E8F0}
+  .spec-tb td{padding:5px 6px;border-bottom:1px solid #F1F5F9;color:#475569;vertical-align:top;min-height:24px}
+  .spec-tb td[data-edit]:empty::after{content:"点击填写";color:#CBD5E1;font-size:10px}
+  .spec-tb tr:last-child td{border-bottom:none}
+  .lock{color:#94A3B8}
+  .rules > div{position:relative;padding-left:14px;margin-top:4px}
+  .rules > div:first-child{margin-top:0}
+  .rules > div::before{content:"•";position:absolute;left:2px;color:#94A3B8}
+  /* 右侧需求说明显隐开关 */
+  #protoWrap{width:62%}
+  body[data-spec="hidden"] #protoWrap{width:100%}
+  body[data-spec="hidden"] #specDivider,
+  body[data-spec="hidden"] #specAside{display:none}
+  #specToggle{position:absolute;right:18px;bottom:18px;z-index:40;display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 12px;border:1px solid #2563EB;border-radius:14px;background:rgba(255,255,255,.9);color:#2563EB;font-size:11px;font-weight:600;box-shadow:0 2px 8px rgba(37,99,235,.18);cursor:pointer;opacity:.92}
+  #specToggle:hover{background:#2563EB;color:#fff;opacity:1}
+  /* V2.0 导出只读交付版：隐藏编辑工具条、锁定可编辑单元格、显示横幅 */
+  body[data-lock="deliver"] #toolbar{display:none !important}
+  body[data-lock="deliver"] [data-edit]{background:transparent !important;outline:none !important;cursor:default}
+  body[data-lock="deliver"] [contenteditable="true"]{outline:none !important}
+  #deliverBanner{display:none}
+  body[data-lock="deliver"] #deliverBanner{display:flex}
+</style>
+</head>
+<!-- ★替换点2：data-module = 系统名（导出文件名用）；data-active-menu = 默认打开的菜单 id -->
+<body class="bg-slate-100 text-slate-800 text-[13px]" data-module="★系统名" data-active-menu="demo" data-spec="shown">
+
+<!-- V2.0 导出只读交付版横幅：仅 data-lock=deliver（交付版）时显示 -->
+<div id="deliverBanner" class="items-center justify-center gap-2 px-4 py-1.5 bg-amber-50 border-b border-amber-200 text-amber-700 text-xs font-medium">
+  <span>📌 交付版</span><span class="opacity-60">·</span><span>需求以本文件为准，修改请联系产品经理（PM）</span>
+</div>
+
+<div class="flex w-full min-w-[1280px] min-h-screen">
+
+  <!-- ==================== 左：功能原型区（Vue 托管） ==================== -->
+  <div id="protoWrap" class="relative shrink-0">
+    <div id="app" class="p-4"></div>
+    <!-- 需求说明显隐开关：始终贴在左侧原型区右下角 -->
+    <button id="specToggle" type="button" onclick="toggleSpec()" title="显示 / 隐藏右侧需求说明">隐藏需求说明 ›</button>
+  </div>
+
+  <!-- 分割线：虚线 + 竖排文字，均深黑（规范锁定，勿改） -->
+  <div id="specDivider" class="w-10 shrink-0 my-4 flex flex-col items-center">
+    <div class="flex-1 border-l-2 border-dashed border-black"></div>
+    <span class="my-2 text-xs text-black font-medium select-none" style="writing-mode:vertical-rl;letter-spacing:6px">分割线</span>
+    <div class="flex-1 border-l-2 border-dashed border-black"></div>
+  </div>
+
+  <!-- ==================== 右：需求说明（静态 DOM，可编辑；随菜单切换） ==================== -->
+  <aside id="specAside" class="flex-1 flex flex-col h-[calc(100vh-32px)]">
+    <div id="specEditNotice" class="bg-red-50 border border-dashed border-red-500 text-red-600 text-[11px] rounded-lg px-3 py-2 mb-3 leading-relaxed">
+      <div>💡 右侧说明跟随左侧菜单切换：一个菜单一份完整说明，菜单内切换页面 / 弹窗时说明不变。</div>
+      <div>点「编辑需求说明」可直接改（自动保存到本机浏览器）；</div>
+      <div>点编号气泡后可定位到具体的功能描述，编号不是具体的功能需求，是功能编号；</div>
+      <div>带 🔒 的列与左侧原型强绑定，<b>不可修改</b>。</div>
+      <div class="mt-1 pt-1 border-t border-dashed border-red-300">⚠️ 改动只存在本机浏览器缓存里，Agent 看不到。改完请点底部「导出 HTML」，再把导出的文件交给 Agent 合并。</div>
+    </div>
+
+    <!-- 可编辑区：每个菜单一个 pane（★第二个菜单从这里往后追加，见 checklist） -->
+    <div id="specBody" class="flex-1 overflow-y-auto py-4 pr-5">
+
+      <!-- ========== 菜单：★示例菜单名（替换为真实菜单，再复制本块追加新菜单） ========== -->
+      <div class="menu-pane" data-menu="demo" data-label="★示例菜单名">
+        <div class="text-[11px] text-slate-400 mb-2">当前菜单：<b class="text-slate-600">★示例菜单名</b> —— 本菜单全部功能点的说明汇总于此</div>
+
+        <section class="mb-4">
+          <h3 class="text-sm font-bold text-slate-800 border-l-[3px] border-blue-600 pl-2 mb-2">一、页面概述</h3>
+          <div class="bg-white border border-slate-200 rounded-lg p-3 text-xs">
+            <div class="sub"><div class="sub-k">菜单位置</div><div class="sub-v" data-edit>★一级分组 · 菜单名</div></div>
+            <div class="sub"><div class="sub-k">解决问题</div><div class="sub-v" data-edit>★一句话说明该菜单解决什么问题</div></div>
+            <div class="sub"><div class="sub-k">权限说明</div><div class="sub-v">
+              <div class="text-[11px] text-slate-400 mb-1">🔒 功能点列与左侧原型强绑定，不可修改；操作权限 / 数据权限 / 备注三列可在「编辑需求说明」下修改</div>
+              <table class="spec-tb">
+                <thead><tr>
+                  <th style="width:20%">功能点 🔒</th>
+                  <th style="width:24%">操作权限 ✏</th>
+                  <th style="width:38%">数据权限 ✏</th>
+                  <th style="width:18%">备注 ✏</th>
+                </tr></thead>
+                <tbody>
+                  <!-- ★ 每个功能点一行；第 1 列不可改，其余三列可改；数据权限一般只写列表类，其余留空 -->
+                  <!-- ★ 强制：第 2/3/4 列初始一律留空，不得预填角色/数据口径，交给用户自己填 -->
+                  <tr><td class="lock">★示例列表</td><td data-edit></td><td data-edit></td><td data-edit></td></tr>
+                  <tr><td class="lock">★示例新增</td><td data-edit></td><td data-edit></td><td data-edit></td></tr>
+                  <tr><td class="lock">★示例编辑</td><td data-edit></td><td data-edit></td><td data-edit></td></tr>
+                  <tr><td class="lock">★示例详情</td><td data-edit></td><td data-edit></td><td data-edit></td></tr>
+                </tbody>
+              </table>
+            </div></div>
+          </div>
+        </section>
+
+        <section>
+          <h3 class="text-sm font-bold text-slate-800 border-l-[3px] border-blue-600 pl-2 mb-2">二、功能说明</h3>
+
+          <!-- ★ 列表类功能点：交互 / 状态流转 / 列表字段表 / 数据排序 -->
+          <div class="fn item" data-k="①" onclick="flashAllNoScroll('①')">
+            <div class="fn-t">
+              <span class="num">①</span>
+              <span class="fn-name">★示例列表</span>
+            </div>
+            <div class="sub"><div class="sub-k">交互</div><div class="sub-v" data-edit>★打开菜单默认进入列表；填写筛选条件后点「查询」，空值条件忽略、多条件取交集；切换页码携带当前筛选条件。</div></div>
+            <!-- ★ 原型无状态变更入口时一律留空，不脑补 -->
+            <div class="sub"><div class="sub-k">状态流转</div><div class="sub-v" data-edit></div></div>
+            <div class="sub"><div class="sub-k">列表字段</div><div class="sub-v">
+              <table class="spec-tb">
+                <thead><tr>
+                  <th style="width:20%">元素 🔒</th>
+                  <th style="width:56%">展示逻辑说明 ✏</th>
+                  <th style="width:24%">备注 ✏</th>
+                </tr></thead>
+                <tbody>
+                  <!-- ★ 第 1 列不可改；「操作」行展示逻辑说明填 / ，备注写各状态下展示哪些按钮 -->
+                  <tr><td class="lock">★名称</td><td data-edit>★蓝色可点击，点击跳转详情页</td><td data-edit></td></tr>
+                  <tr><td class="lock">★状态</td><td data-edit>★彩色圆角标签：状态A=灰、状态B=绿</td><td data-edit></td></tr>
+                  <tr><td class="lock">★创建时间</td><td data-edit>★日期时间展示到秒，格式 YYYY-MM-DD HH:mm:ss</td><td data-edit></td></tr>
+                  <tr><td class="lock">操作</td><td data-edit>/</td><td data-edit>★⋯ 下拉内展示「详情」「编辑」；全部状态均展示</td></tr>
+                </tbody>
+              </table>
+            </div></div>
+            <div class="sub"><div class="sub-k">数据排序</div><div class="sub-v" data-edit>★默认按创建时间倒序；筛选、翻页后排序规则不变。</div></div>
+          </div>
+
+          <!-- ★ 表单类功能点：交互（写明页面 or 弹窗） / 字段说明表 / 业务规则
+               列权限分两种：新增类（录入/新增）= 仅「备注」列可改，其余全锁；
+                            编辑类（编辑）= 「必填 / 校验规则 / 默认值 / 备注」四列可改，仅元素与类型两列锁定 -->
+          <div class="fn item" data-k="②" onclick="flashAllNoScroll('②')">
+            <div class="fn-t">
+              <span class="num">②</span>
+              <span class="fn-name">★示例新增</span>
+            </div>
+            <div class="sub"><div class="sub-k">交互</div><div class="sub-v" data-edit>★点列表右上角「新增」按钮，弹出「新增」弹窗（非独立页面）；填写后点「保存」提交。</div></div>
+            <div class="sub"><div class="sub-k">字段说明</div><div class="sub-v">
+              <div class="text-[11px] text-slate-400 mb-1">🔒 除「备注」列外均不可修改，且不支持增删行 / 列（此为新增类；编辑类改为：🔒 仅元素与类型两列锁定，必填 / 校验规则 / 默认值 / 备注四列 data-edit 可改）</div>
+              <table class="spec-tb">
+                <thead><tr>
+                  <th style="width:16%">元素 🔒</th>
+                  <th style="width:14%">类型 🔒</th>
+                  <th style="width:10%">必填 🔒</th>
+                  <th style="width:32%">校验规则 🔒</th>
+                  <th style="width:12%">默认值 🔒</th>
+                  <th style="width:16%">备注 ✏</th>
+                </tr></thead>
+                <tbody>
+                  <tr><td class="lock">★字段A</td><td class="lock">单行文本</td><td class="lock">是</td><td class="lock">★2–20 字符</td><td class="lock">空</td><td data-edit></td></tr>
+                  <tr><td class="lock">★字段B</td><td class="lock">下拉单选</td><td class="lock">是</td><td class="lock">★枚举：A / B</td><td class="lock">空</td><td data-edit></td></tr>
+                </tbody>
+              </table>
+            </div></div>
+            <div class="sub"><div class="sub-k">业务规则</div><div class="sub-v rules" data-edit>
+              <div data-edit>★必填项未填写时保存被拦截，字段下方红字提示且不关闭弹窗。</div>
+              <div data-edit>★保存成功后新数据插入列表首行，toast 提示「新增成功」。</div>
+            </div></div>
+          </div>
+
+          <!-- ★ 详情类功能点：交互 / 展示元素说明表（分组与字段名不可改） -->
+          <div class="fn item" data-k="③" onclick="flashAllNoScroll('③')">
+            <div class="fn-t">
+              <span class="num">③</span>
+              <span class="fn-name">★示例详情</span>
+            </div>
+            <div class="sub"><div class="sub-k">交互</div><div class="sub-v" data-edit>★点列表中的名称，或行操作「⋯」→「详情」，跳转到详情页面（非弹窗）；点「← 返回列表」返回。</div></div>
+            <div class="sub"><div class="sub-k">展示元素</div><div class="sub-v">
+              <div class="text-[11px] text-slate-400 mb-1">🔒 分组与字段名不可修改；无分组时去掉「分组」列</div>
+              <table class="spec-tb">
+                <thead><tr>
+                  <th style="width:16%">分组 🔒</th>
+                  <th style="width:22%">字段名 🔒</th>
+                  <th style="width:42%">展示逻辑说明 ✏</th>
+                  <th style="width:20%">备注 ✏</th>
+                </tr></thead>
+                <tbody>
+                  <tr><td class="lock">头部信息</td><td class="lock">★名称</td><td data-edit>★大号加粗文本展示</td><td data-edit></td></tr>
+                  <tr><td class="lock">基本信息</td><td class="lock">★字段A</td><td data-edit>★文本展示，为空时展示「—」</td><td data-edit></td></tr>
+                </tbody>
+              </table>
+            </div></div>
+          </div>
+
+          <!-- ★ 编辑类功能点：交互（写明页面 or 弹窗） / 字段说明表（必填/校验规则/默认值/备注四列可改） / 业务规则 -->
+          <div class="fn item" data-k="④" onclick="flashAllNoScroll('④')">
+            <div class="fn-t">
+              <span class="num">④</span>
+              <span class="fn-name">★示例编辑</span>
+            </div>
+            <div class="sub"><div class="sub-k">交互</div><div class="sub-v" data-edit>★点列表行「⋯ → 编辑」或详情页「编辑」按钮，弹出「编辑」弹窗（非独立页面）；修改后点「保存」提交。</div></div>
+            <div class="sub"><div class="sub-k">字段说明</div><div class="sub-v">
+              <div class="text-[11px] text-slate-400 mb-1">🔒 仅元素与类型两列锁定；必填 / 校验规则 / 默认值 / 备注四列 data-edit 可改（编辑类）</div>
+              <table class="spec-tb">
+                <thead><tr>
+                  <th style="width:16%">元素 🔒</th>
+                  <th style="width:14%">类型 🔒</th>
+                  <th style="width:10%">必填 ✏</th>
+                  <th style="width:32%">校验规则 ✏</th>
+                  <th style="width:12%">默认值 ✏</th>
+                  <th style="width:16%">备注 ✏</th>
+                </tr></thead>
+                <tbody>
+                  <tr><td class="lock">★字段A</td><td class="lock">单行文本</td><td data-edit>是</td><td data-edit>★2–20 字符</td><td data-edit>回显当前值</td><td data-edit></td></tr>
+                  <tr><td class="lock">★字段B</td><td class="lock">下拉单选</td><td data-edit>是</td><td data-edit>★枚举：A / B</td><td data-edit>回显当前值</td><td data-edit></td></tr>
+                </tbody>
+              </table>
+            </div></div>
+            <div class="sub"><div class="sub-k">业务规则</div><div class="sub-v rules" data-edit>
+              <div data-edit>★保存时校验必填项，未填拦截并提示。</div>
+              <div data-edit>★保存成功后 toast 提示「保存成功」，列表对应行数据更新。</div>
+            </div></div>
+          </div>
+
+          <!-- ★ 可视化类（看板）：交互 / 数据逻辑（写清每个指标的计算公式，不确定留空） -->
+          <!-- ★ 其他类（删除等单动作）：交互 / 业务规则（多条规则分多行 <div data-edit>） -->
+        </section>
+      </div>
+
+      <!-- ★ 新菜单说明 pane 追加到这里：复制上面任意一个 .menu-pane 块，改 data-menu 与 data-label 即可 -->
+
+    </div>
+      <!-- 工具条（不随内容保存），吸附在右侧说明区底部 -->
+    <div id="toolbar" class="z-20 mt-3 px-3 py-2 rounded-t-xl bg-white/95 backdrop-blur border border-slate-200 shadow-[0_-2px_8px_rgba(15,23,42,0.06)] flex flex-wrap items-center gap-2">
+      <button id="btnEdit" onclick="setEdit(!editing)" class="h-7 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">编辑需求说明</button>
+      <button onclick="addSection()" class="h-7 px-3 rounded-lg border border-slate-200 bg-white text-xs text-slate-600 hover:border-blue-500">+ 新增章节</button>
+      <button onclick="openExportChoice()" class="h-7 px-3 rounded-lg border border-slate-200 bg-white text-xs text-slate-600 hover:border-blue-500">导出 HTML</button>
+      <button onclick="resetSpec()" class="h-7 px-3 rounded-lg border border-slate-200 bg-white text-xs text-slate-400 hover:text-red-600">恢复默认</button>
+      <span id="saveTip" class="text-[11px] text-slate-400"></span>
+    </div>
+</aside>
+</div>
+
+<!-- ==================== 左侧原型模板（不被渲染覆盖，导出时原样保留） ==================== -->
+<script type="text/x-template" id="protoTpl">
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex h-[calc(100vh-32px)]">
+  <aside class="w-[168px] shrink-0 bg-slate-50 border-r border-slate-200 flex flex-col">
+    <div class="h-12 flex items-center gap-2 px-4 border-b border-slate-200">
+      <div class="w-7 h-7 rounded bg-blue-600 text-white flex items-center justify-center text-xs font-bold">★</div>
+      <span class="font-bold text-slate-800 text-sm">★系统名</span>
+    </div>
+    <nav class="flex-1 py-2 text-[13px]">
+      <div class="px-4 py-2 text-slate-400 text-xs">★分组名</div>
+      <div @click="switchMenu('demo')" :class="menu==='demo' ? 'mx-2 px-3 py-2 rounded-lg bg-blue-50 text-blue-700 font-semibold cursor-default' : 'mx-2 px-3 py-2 rounded-lg text-slate-600 cursor-pointer hover:bg-slate-100'">★示例菜单名</div>
+      <!-- ★ 新菜单 nav 项加这里（同分组内放末尾；未实现的菜单保持置灰 + toast 提示） -->
+      <div class="mx-2 px-3 py-2 rounded-lg text-slate-400 cursor-not-allowed" @click="toast('该菜单暂无原型，需求评审后再补')">★未实现菜单</div>
+    </nav>
+  </aside>
+
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="h-12 shrink-0 border-b border-slate-200 flex items-center justify-between px-4 bg-white">
+      <div class="flex items-center gap-2 text-slate-500 text-xs">
+        <span>首页</span><span>/</span><span>★分组名</span><span>/</span><span class="text-slate-800">{{ menu==='demo' ? '★示例菜单名' : '' }}</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="relative">
+          <input placeholder="搜索…" class="w-56 h-8 pl-8 pr-3 text-xs rounded-lg border border-slate-200 bg-slate-50 outline-none focus:border-blue-500">
+          <span class="absolute left-2.5 top-2 text-slate-400 text-xs">🔍</span>
+        </div>
+        <span class="text-slate-500 text-sm">🔔</span>
+        <div class="flex items-center gap-1.5">
+          <div class="w-7 h-7 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-semibold">★</div>
+          <span class="text-xs text-slate-600">★当前用户名</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 overflow-y-auto bg-slate-50 p-4">
+      <!-- ===== ★示例菜单：列表页 ===== -->
+      <div v-if="menu==='demo' && views.demo==='list'">
+        <div class="flex items-start justify-between mb-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">★示例菜单名</h2>
+            <p class="text-xs text-slate-500 mt-0.5">★一句页面说明</p>
+          </div>
+          <span class="relative">
+            <button @click="openForm(null)" class="h-8 px-3.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm">+ ★主操作按钮</button>
+            <span class="badge" data-k="②" @click.stop="focusNum('②')">②</span>
+          </span>
+        </div>
+
+        <!-- 筛选卡片 -->
+        <div class="relative bg-white border border-slate-200 rounded-xl p-3 mb-3">
+          <span class="badge" data-k="①" @click.stop="focusNum('①')">①</span>
+          <div class="flex flex-wrap items-center gap-3">
+            <input v-model="q.keyword" placeholder="★筛选占位文案" class="h-8 w-52 px-3 text-xs rounded-lg border border-slate-200 outline-none focus:border-blue-500">
+            <select v-model="q.status" class="h-8 px-2 text-xs rounded-lg border border-slate-200 bg-white outline-none focus:border-blue-500">
+              <option value="">状态：全部</option><option>★枚举1</option><option>★枚举2</option>
+            </select>
+            <div class="ml-auto flex gap-2">
+              <button @click="reset" class="h-8 px-3 rounded-lg border border-slate-200 bg-white text-xs text-slate-600 hover:border-blue-500">重置</button>
+              <button @click="toast('已按筛选条件查询')" class="h-8 px-3.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">查询</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 表格 -->
+        <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-[12px] min-w-[660px]">
+              <thead class="bg-slate-50 text-slate-600">
+                <tr>
+                  <th class="text-left font-medium px-3 py-2.5 whitespace-nowrap">★列1</th>
+                  <th class="text-left font-medium px-3 py-2.5 whitespace-nowrap">状态</th>
+                  <th class="text-left font-medium px-3 py-2.5 whitespace-nowrap">★列3</th>
+                  <th class="text-left font-medium px-3 py-2.5 whitespace-nowrap">创建时间</th>
+                  <th class="text-left font-medium px-3 py-2.5 whitespace-nowrap">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="c in filtered" :key="c.id" class="border-t border-slate-100 hover:bg-blue-50/40">
+                  <td class="px-3 py-2.5"><span class="text-blue-600 font-medium cursor-pointer" @click="openDetail(c)">{{c.name}}</span></td>
+                  <td class="px-3 py-2.5"><span :class="statusCls(c.status)" class="px-2 py-0.5 rounded-full text-[11px]">{{c.status}}</span></td>
+                  <td class="px-3 py-2.5 text-slate-700">{{c.owner}}</td>
+                  <td class="px-3 py-2.5 text-slate-500">{{c.created}}</td>
+                  <td class="px-3 py-2.5 relative">
+                    <button @click.stop="menuId = menuId===c.id ? null : c.id" class="w-6 h-6 rounded hover:bg-slate-100 text-slate-500">⋯</button>
+                    <div v-if="menuId===c.id" class="absolute right-8 top-8 z-20 w-32 bg-white border border-slate-200 rounded-lg shadow-lg py-1 text-xs">
+                      <div class="px-3 py-1.5 hover:bg-slate-50 cursor-pointer flex justify-between" @click.stop="menuId=null;openDetail(c)"><span>★详情</span><span class="badge-in" data-k="③" @click.stop="focusNum('③')">③</span></div>
+                      <div class="px-3 py-1.5 hover:bg-slate-50 cursor-pointer flex justify-between" @click.stop="menuId=null;openForm(c)"><span>★编辑</span><span class="badge-in" data-k="④" @click.stop="focusNum('④')">④</span></div>
+                    </div>
+                  </td>
+                </tr>
+                <tr v-if="!filtered.length">
+                  <td colspan="5" class="py-14 text-center text-slate-400">
+                    <div class="text-3xl mb-2">🗂️</div>
+                    <div class="text-slate-600">没有找到符合条件的★对象名</div>
+                    <div class="text-xs mt-1">试试调整筛选条件，或点击「★主操作按钮」新建一条</div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="px-3 py-2.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span>共 {{filtered.length}} 条</span>
+            <div class="flex gap-1">
+              <span class="px-2 py-0.5 rounded border border-slate-200">上一页</span>
+              <span class="px-2 py-0.5 rounded bg-blue-600 text-white">1</span>
+              <span class="px-2 py-0.5 rounded border border-slate-200">下一页</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== ★示例菜单：详情页（字段分组卡片） ===== -->
+      <div v-else-if="menu==='demo' && views.demo==='detail'">
+        <div @click="views.demo='list'" class="text-xs text-blue-600 cursor-pointer mb-2">← 返回★对象名列表</div>
+        <div class="bg-white border border-slate-200 rounded-xl p-4 mb-3">
+          <div class="flex items-start justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold">{{cur.name.charAt(0)}}</div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-base font-bold text-slate-900">{{cur.name}}</span>
+                  <span :class="statusCls(cur.status)" class="px-2 py-0.5 rounded-full text-[11px]">{{cur.status}}</span>
+                </div>
+                <div class="text-xs text-slate-500 mt-0.5">★编号 {{cur.id}} ｜ 创建于 {{cur.created}}</div>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <span class="relative">
+                <button @click="openForm(cur)" class="h-8 px-3 rounded-lg border border-slate-200 bg-white text-xs text-slate-600 hover:border-blue-500">编辑</button>
+                <span class="badge" data-k="④" @click.stop="focusNum('④')">④</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-xl p-4">
+          <h3 class="text-sm font-bold text-slate-800 border-l-[3px] border-blue-600 pl-2 mb-3">基本信息</h3>
+          <div class="grid grid-cols-3 gap-y-3 gap-x-4 text-xs">
+            <div><div class="text-slate-400">★字段</div><div class="text-slate-800 mt-0.5">{{cur.name}}</div></div>
+            <div><div class="text-slate-400">状态</div><div class="mt-0.5"><span :class="statusCls(cur.status)" class="px-2 py-0.5 rounded-full text-[11px]">{{cur.status}}</span></div></div>
+            <div><div class="text-slate-400">负责人</div><div class="text-slate-800 mt-0.5">{{cur.owner}}</div></div>
+            <div class="col-span-3"><div class="text-slate-400">备注</div><div class="text-slate-800 mt-0.5">{{cur.remark}}</div></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 新增 / 编辑弹窗 -->
+  <transition name="fade">
+    <div v-if="form.show" class="fixed inset-0 bg-slate-900/40 flex items-center justify-center z-40" @click.self="form.show=false">
+      <div class="w-[640px] bg-white rounded-xl shadow-xl overflow-hidden">
+        <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200">
+          <span class="text-sm font-bold">{{form.editing ? '编辑★对象名' : '新增★对象名'}}</span>
+          <span class="cursor-pointer text-slate-400 text-lg leading-none" @click="form.show=false">×</span>
+        </div>
+        <div class="p-4 grid grid-cols-2 gap-x-4 gap-y-3">
+          <div>
+            <label class="text-xs text-slate-500">★字段名 <span class="text-red-500">*</span></label>
+            <input v-model="form.name" class="mt-1 w-full h-8 px-2.5 text-xs rounded-lg border border-slate-200 outline-none focus:border-blue-500">
+            <div v-if="err.name" class="text-[11px] text-red-500 mt-1">★必填提示文案</div>
+          </div>
+          <div>
+            <label class="text-xs text-slate-500">状态 <span class="text-red-500">*</span></label>
+            <select v-model="form.status" class="mt-1 w-full h-8 px-2 text-xs rounded-lg border border-slate-200 bg-white outline-none focus:border-blue-500">
+              <option value="">请选择状态</option><option>★枚举1</option><option>★枚举2</option>
+            </select>
+            <div v-if="err.status" class="text-[11px] text-red-500 mt-1">请选择状态</div>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 px-4 py-3 bg-slate-50 border-t border-slate-200">
+          <button @click="form.show=false" class="h-8 px-3.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-600">取消</button>
+          <button @click="save" class="h-8 px-3.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">保存</button>
+        </div>
+      </div>
+    </div>
+  </transition>
+
+  <transition name="fade">
+    <div v-if="toastMsg" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-xs px-4 py-2 rounded-lg shadow-lg z-50">{{toastMsg}}</div>
+  </transition>
+</div>
+</script>
+
+<!-- ==================== 全局：菜单切换与编号联动 ==================== -->
+<script>
+// 只点亮当前可见 pane 内的元素，避免跨菜单误闪
+window.flashAllNoScroll = function(k){ return window.flashAll(k, { noScroll:true }) };
+window.flashAll = function(k, opts){
+  // 0) 若右侧说明处于隐藏态，先自动展开，否则点了气泡没反应
+  if(document.body.getAttribute('data-spec') === 'hidden') window.setSpecHidden(false);
+  // 1) 平滑滚动右侧说明到该功能点卡片
+  if(!(opts && opts.noScroll)){
+    var target = null;
+    document.querySelectorAll('#specBody .menu-pane').forEach(function(p){
+      if(p.classList.contains('hidden')) return;
+      var card = p.querySelector('.fn.item[data-k="'+k+'"]');
+      if(card) target = card;
+    });
+    if(target){
+      try{ target.scrollIntoView({ behavior:'smooth', block:'center' }) }catch(e){ target.scrollIntoView() }
+    }
+  }
+  // 2) 双向高亮（仅当前可见元素）
+  document.querySelectorAll('[data-k="'+k+'"]').forEach(function(el){
+    if(!el.offsetParent) return;
+    el.classList.remove('flash','flashbg'); void el.offsetWidth;
+    el.classList.add(el.classList.contains('badge')||el.classList.contains('badge-in') ? 'flash' : 'flashbg');
+  });
+};
+// 菜单切换：右侧说明 pane 与左侧菜单同步（由 Vue 的 switchMenu 调用）
+window.showMenuPane = function(m){
+  document.querySelectorAll('#specBody .menu-pane').forEach(function(p){
+    p.classList.toggle('hidden', p.getAttribute('data-menu') !== m);
+  });
+  document.body.setAttribute('data-active-menu', m);
+};
+</script>
+
+<!-- ==================== 左侧原型：Vue ==================== -->
+<script>
+const { createApp, ref, reactive, computed } = Vue;
+const INIT_MENU = document.body.getAttribute('data-active-menu') || 'demo';
+createApp({
+  template: document.getElementById('protoTpl').innerHTML,
+  setup(){
+    const menu = ref(INIT_MENU);
+    const views = reactive({ demo:'list' });   // ★ 新菜单在此加 demo2:'list'
+    const toastMsg = ref('');
+    let timer;
+    const toast = (m)=>{ toastMsg.value=m; clearTimeout(timer); timer=setTimeout(()=>toastMsg.value='',2200) };
+    const focusNum = (k)=> window.flashAll(k);
+    const switchMenu = (m)=>{ menu.value=m; window.showMenuPane(m) };
+
+    /* ---------- ★示例菜单的数据与逻辑（新菜单照此再写一套，变量名加前缀避免冲突） ---------- */
+    const menuId = ref(null);
+    const q = reactive({ keyword:'', status:'' });
+    const list = ref([
+      { id:'★前缀-2026-0001', name:'★真实业务名称A', status:'★枚举1', owner:'★姓名1', created:'2026-09-28', remark:'★真实感备注' }
+      // ★ 补到 8~10 条真实中文业务数据
+    ]);
+    const filtered = computed(() => list.value.filter(c =>
+      (!q.keyword || (c.name+c.owner).includes(q.keyword)) && (!q.status || c.status===q.status)
+    ));
+    const cur = ref(list.value[0]);
+    const emptyForm = () => ({ id:'', name:'', status:'', owner:'', remark:'', editing:false, show:false });
+    const form = reactive(emptyForm());
+    const err = reactive({ name:false, status:false });
+    const reset = ()=>{ Object.assign(q,{keyword:'',status:''}); toast('筛选条件已重置') };
+    const statusCls = (s)=> ({'★枚举1':'bg-green-50 text-green-600','★枚举2':'bg-slate-100 text-slate-500'}[s] || 'bg-slate-100 text-slate-600');
+    const openDetail = (c)=>{ cur.value=c; views.demo='detail'; menuId.value=null };
+    const openForm = (c)=>{
+      Object.assign(form, emptyForm());
+      Object.keys(err).forEach(k=>err[k]=false);
+      if(c){ Object.assign(form, JSON.parse(JSON.stringify(c))); form.editing=true }
+      form.show=true; menuId.value=null;
+    };
+    const save = ()=>{
+      err.name = !(form.name.length>=2 && form.name.length<=20);
+      err.status = !form.status;
+      if(Object.values(err).some(Boolean)){ toast('请先修正标红字段后再保存'); return }
+      if(form.editing){
+        const i = list.value.findIndex(c=>c.id===form.id);
+        list.value[i] = { ...JSON.parse(JSON.stringify(form)) };
+        toast('保存成功');
+      }else{
+        list.value.unshift({ ...JSON.parse(JSON.stringify(form)), id:'★前缀-2026-'+(1001+list.value.length), created:new Date().toISOString().slice(0,10) });
+        toast('新增成功，已插入列表首行');
+      }
+      form.show=false;
+    };
+
+    Vue.onMounted(()=>{ document.addEventListener('click', ()=>{ menuId.value=null }) });
+    return { menu, views, toastMsg, toast, focusNum, switchMenu,
+      menuId, q, list, filtered, cur, form, err, reset, statusCls, openDetail, openForm, save };
+  }
+}).mount('#app');
+</script>
+
+<!-- ==================== 右侧说明：编辑与持久化 ==================== -->
+<script>
+// ★ 每次新建系统生成一个新的 key，避免与别的原型串味
+var PROTO_KEY = "proto-★系统拼音-x1y2z3";
+var body = document.getElementById('specBody');
+var editing = false, saveTimer = null;
+
+function loadSaved(){
+  try{ var s = localStorage.getItem(PROTO_KEY); if(s) body.innerHTML = s; }catch(e){}
+}
+function save(){
+  try{ localStorage.setItem(PROTO_KEY, body.innerHTML);
+    var t = document.getElementById('saveTip'); t.textContent = '已自动保存 ' + new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    setTimeout(function(){ t.textContent='' }, 2000);
+  }catch(e){}
+}
+// 人工编辑标记：所有被用户改过的单元格会被打上 data-user-edited，
+// 导出后 Agent 合并时能识别出「这是人工定稿」，后续迭代不得覆盖
+function markUser(el){ if(el && el.setAttribute) el.setAttribute('data-user-edited', '1') }
+function onEdit(e){
+  if(document.body.getAttribute('data-lock') === 'deliver') return;
+  var t = e && e.target;
+  var host = t && t.closest ? t.closest('[data-edit]') : null;
+  if(host) markUser(host);
+  clearTimeout(saveTimer); saveTimer = setTimeout(save, 300);
+}
+
+loadSaved();
+
+/* ---------- 右侧需求说明显隐开关 ---------- */
+var HIDDEN_KEY = PROTO_KEY + ':hidden';
+var btnToggle = document.getElementById('specToggle');
+function setSpecHidden(hidden, persist){
+  document.body.setAttribute('data-spec', hidden ? 'hidden' : 'shown');
+  if(btnToggle) btnToggle.textContent = hidden ? '\u2039 需求说明' : '隐藏需求说明 \u203a';
+  if(persist !== false){ try{ localStorage.setItem(HIDDEN_KEY, hidden ? '1' : '0') }catch(e){} }
+}
+window.setSpecHidden = setSpecHidden;
+window.toggleSpec = function(){ setSpecHidden(document.body.getAttribute('data-spec') !== 'hidden', true) };
+function initSpecHidden(){
+  var v = null;
+  try{ v = localStorage.getItem(HIDDEN_KEY) }catch(e){}
+  // 有缓存以缓存为准；无缓存则沿用导出文件自带的 data-spec（保证导出后状态一致）
+  var hidden = v === null ? (document.body.getAttribute('data-spec') === 'hidden') : v === '1';
+  setSpecHidden(hidden, false);
+}
+initSpecHidden();
+body.addEventListener('input', onEdit);
+
+function setEdit(on){
+  editing = on;
+  body.classList.toggle('editing', on);
+  body.querySelectorAll('[data-edit]').forEach(function(el){
+    if(on){ el.setAttribute('contenteditable','true') } else { el.removeAttribute('contenteditable') }
+  });
+  body.querySelectorAll('table[data-editable-table]').forEach(function(tb){
+    tb.querySelectorAll('td.row-del').forEach(function(td){ td.remove() });
+    if(on){
+      tb.querySelectorAll('tbody tr').forEach(function(tr){
+        var td = document.createElement('td');
+        td.className = 'row-del px-2 py-1.5';
+        td.innerHTML = '<button class="text-[11px] text-slate-400 hover:text-red-600" onclick="delRow(this)">删除</button>';
+        tr.appendChild(td);
+      });
+    }
+  });
+  document.getElementById('btnEdit').textContent = on ? '完成编辑' : '编辑需求说明';
+  save();
+}
+
+var CIRCLED = ['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩','⑪','⑫','⑬','⑭','⑮','⑯','⑰','⑱','⑲','⑳'];
+function numChar(n){ return CIRCLED[n-1] || ('(' + n + ')') }
+
+function addItem(btn){
+  var sec = btn.closest('section');
+  var ol = sec.querySelector('ol');
+  var n = ol.children.length + 1;
+  var li = document.createElement('li');
+  li.className = 'item flex gap-2 p-2 rounded-lg cursor-pointer border border-transparent hover:bg-blue-50';
+  li.setAttribute('data-k','new' + Date.now());
+  li.innerHTML =
+    '<span class="num shrink-0 w-5 h-5 mt-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold flex items-center justify-center">' + numChar(n) + '</span>' +
+    '<div class="text-xs flex-1"><div class="font-semibold text-slate-800" data-edit>新条目标题</div>' +
+    '<div class="text-slate-600" data-edit>补充描述：触发 → 行为 → 反馈</div></div>' +
+    '<button class="only-edit shrink-0 text-[11px] text-slate-400 hover:text-red-600" onclick="delItem(this)">删除</button>';
+  ol.appendChild(li);
+  if(editing) li.querySelectorAll('[data-edit]').forEach(function(el){ el.setAttribute('contenteditable','true') });
+  save();
+}
+function delItem(btn){
+  var li = btn.closest('li'), ol = li.parentNode;
+  li.remove();
+  Array.prototype.forEach.call(ol.children, function(el, i){ var n = el.querySelector('.num'); if(n) n.textContent = numChar(i+1) });
+  save();
+}
+function addSection(){
+  var name = prompt('新章节名称', '自定义章节'); if(name === null) return;
+  var sec = document.createElement('section');
+  sec.className = 'mb-4 user-section';
+  sec.innerHTML =
+    '<div class="flex items-center justify-between mb-2">' +
+      '<h3 class="text-sm font-bold text-slate-800 border-l-[3px] border-blue-600 pl-2" data-edit>' + name + '</h3>' +
+      '<button class="text-[11px] text-slate-400 hover:text-red-600" onclick="delSection(this)">删除章节</button>' +
+    '</div>' +
+    '<div class="bg-white border border-slate-200 rounded-lg p-3 text-xs" data-edit>在此填写内容…</div>';
+  sec.querySelectorAll('[data-edit]').forEach(function(el){ el.setAttribute('data-user-edited','1') });
+  btnClosestPaneAppend(sec);
+  if(editing) sec.querySelectorAll('[data-edit]').forEach(function(el){ el.setAttribute('contenteditable','true') });
+  save();
+}
+function addTableSection(){
+  var name = prompt('表格段落名称', '自定义表格'); if(name === null) return;
+  var sec = document.createElement('section');
+  sec.className = 'mb-4';
+  sec.innerHTML =
+    '<div class="flex items-center justify-between mb-2">' +
+      '<h3 class="text-sm font-bold text-slate-800 border-l-[3px] border-blue-600 pl-2" data-edit>' + name + '</h3>' +
+      '<button class="only-edit text-[11px] text-slate-400 hover:text-red-600" onclick="delSection(this)">删除段落</button>' +
+    '</div>' +
+    '<table class="w-full text-[11px] bg-white border border-slate-200" data-editable-table="1">' +
+      '<thead class="bg-slate-50 text-slate-600"><tr><th class="px-2 py-1.5 border-b border-slate-200 text-left" data-edit>列1</th>' +
+      '<th class="px-2 py-1.5 border-b border-slate-200 text-left" data-edit>列2</th>' +
+      '<th class="px-2 py-1.5 border-b border-slate-200 text-left" data-edit>列3</th></tr></thead>' +
+      '<tbody><tr>' +
+        '<td class="px-2 py-1.5 border-b border-slate-100" data-edit>待填写</td>' +
+        '<td class="px-2 py-1.5 border-b border-slate-100" data-edit>待填写</td>' +
+        '<td class="px-2 py-1.5 border-b border-slate-100" data-edit>待填写</td>' +
+      '</tr></tbody></table>' +
+    '<div class="only-edit mt-1"><button class="h-6 px-2 rounded border border-slate-200 bg-white text-[11px] text-slate-500 hover:border-blue-500" onclick="addRow(this)">+ 新增行</button></div>';
+  btnClosestPaneAppend(sec);
+  if(editing){ sec.querySelectorAll('[data-edit]').forEach(function(el){ el.setAttribute('contenteditable','true') }); setEdit(true) }
+  save();
+}
+// 新增段落追加到当前激活（未 hidden）的 pane，避免跨菜单串写到别的菜单说明里
+function btnClosestPaneAppend(sec){
+  var panes = body.querySelectorAll('.menu-pane');
+  var target = null;
+  panes.forEach(function(p){ if(!p.classList.contains('hidden')) target = p });
+  if(!target && panes.length) target = panes[0];
+  target.appendChild(sec);
+}
+function delSection(btn){
+  if(!confirm('确定删除该章节？删除后不可恢复（可点「恢复默认」找回初始内容）。')) return;
+  btn.closest('section').remove(); save();
+}
+function addRow(btn){
+  var tb = btn.closest('section').querySelector('table[data-editable-table] tbody');
+  var tr = tb.lastElementChild.cloneNode(true);
+  tr.querySelectorAll('td[data-edit]').forEach(function(td){ td.textContent = '待填写' });
+  var old = tr.querySelector('td.row-del'); if(old) old.remove();
+  tb.appendChild(tr);
+  if(editing){
+    var td = document.createElement('td'); td.className='row-del px-2 py-1.5';
+    td.innerHTML = '<button class="text-[11px] text-slate-400 hover:text-red-600" onclick="delRow(this)">删除</button>';
+    tr.appendChild(td);
+  }
+  save();
+}
+function delRow(btn){ btn.closest('tr').remove(); save() }
+
+function download(name, text, type){
+  var blob = new Blob([text], { type: type + ';charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove() }, 1000);
+}
+// 文件名：系统名 + 用途 + 时间戳（禁止写死 / 禁止版本号）
+function _pad(n){ return String(n).length < 2 ? '0' + n : '' + n }
+function fileStamp(){
+  var d = new Date();
+  return d.getFullYear() + _pad(d.getMonth()+1) + _pad(d.getDate()) + '-' + _pad(d.getHours()) + _pad(d.getMinutes()) + _pad(d.getSeconds());
+}
+function moduleName(){
+  return (document.body.getAttribute('data-module') || document.title || '原型').replace(/[\\/:*?"<>|\s]+/g, '');
+}
+/* ---- V2.0 导出：弹窗二选一（可编辑版 / 只读交付版） ---- */
+function openExportChoice(){ var m=document.getElementById('exportChoice'); if(m) m.classList.remove('hidden'); }
+function closeExportChoice(){ var m=document.getElementById('exportChoice'); if(m) m.classList.add('hidden'); }
+function doExport(mode){
+  closeExportChoice();
+  setEdit(false);
+  var isDeliver = (mode === 'deliver');
+  var fileName = moduleName() + (isDeliver ? '-交付版-' : '-原型-') + fileStamp() + '.html';
+  // 在克隆 DOM 上打标记 / 去编辑属性，绝不污染正在用的 live 文件
+  var clone = document.documentElement.cloneNode(true);
+  if(isDeliver){
+    var cloneBody = clone.querySelector('body');
+    if(!cloneBody){ alert('导出失败：未找到页面 body，请联系维护人员。'); return; }
+    cloneBody.setAttribute('data-lock', 'deliver');
+    var editNotice = clone.querySelector('#specEditNotice');
+    if(editNotice) editNotice.remove();
+    clone.querySelectorAll('[contenteditable]').forEach(function(el){ el.removeAttribute('contenteditable') });
+  }
+  var newKey = 'proto-' + Math.random().toString(36).slice(2,10);
+  var html = '<!DOCTYPE html>\n' + clone.outerHTML;
+  html = html.replace(/var PROTO_KEY = "[^"]*"/, 'var PROTO_KEY = "' + newKey + '"');
+  download(fileName, html, 'text/html');
+  if(isDeliver) showDeliverToast(fileName); else showExportToast(fileName);
+}
+/* ---- V2.0 回传摩擦优化：导出后弹层提示 + 一键复制回传话术 ---- */
+function showExportToast(name){
+  var box = document.getElementById('exportToast'); if(!box) return;
+  var q = function(s){ return box.querySelector(s); };
+  q('#etIcon').textContent = '✅';
+  q('#etTitle').textContent = '已导出需求说明（含你的修改）';
+  q('#etHint').textContent = '把文件交给 Agent，或点击下方复制回传话术';
+  q('#etCopyBtn').textContent = '复制回传话术';
+  q('#etCopyBtn').setAttribute('onclick', 'copyExportName()');
+  q('.et-name').textContent = name;
+  box.classList.remove('hidden');
+}
+function showDeliverToast(name){
+  var box = document.getElementById('exportToast'); if(!box) return;
+  var q = function(s){ return box.querySelector(s); };
+  q('#etIcon').textContent = '📦';
+  q('#etTitle').textContent = '已导出只读交付版';
+  q('#etHint').textContent = '可直接发给研发，右侧说明已锁定，对方无法修改';
+  q('#etCopyBtn').textContent = '复制话术';
+  q('#etCopyBtn').setAttribute('onclick', 'copyDeliverPath()');
+  q('.et-name').textContent = name;
+  box.classList.remove('hidden');
+}
+function copyDeliverPath(){
+  var name = document.querySelector('#exportToast .et-name').textContent;
+  var text = '需求说明交付版：' + name + '（只读，修改请联系 PM）';
+  var done = function(){ var b=document.getElementById('etCopyBtn'); if(b) b.textContent='已复制 ✓'; };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ prompt('复制下面的内容发给研发：', text); });
+  } else { prompt('复制下面的内容发给研发：', text); }
+}
+function closeExportToast(){ var b=document.getElementById('exportToast'); if(b) b.classList.add('hidden'); }
+function copyExportName(){
+  var name = document.querySelector('#exportToast .et-name').textContent;
+  var text = '我用 PagePrd 改好了需求说明，导出文件是：' + name + '，请帮我合并回原型。';
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(
+      function(){ closeExportToast(); toast('回传话术已复制，直接发给 Agent 即可'); },
+      function(){ prompt('复制下面的话术发给 Agent：', text); }
+    );
+  } else {
+    prompt('复制下面的话术发给 Agent：', text);
+  }
+}
+function resetSpec(){
+  if(!confirm('恢复为生成时的初始说明？当前修改将丢失。')) return;
+  try{ localStorage.removeItem(PROTO_KEY) }catch(e){}
+  location.reload();
+}
+
+// 点击右侧条目定位左侧（编辑状态下不触发，避免干扰输入）
+document.addEventListener('click', function(e){
+  if(e.target.isContentEditable) return;
+  var it = e.target.closest('.item');
+  if(it && it.dataset.k) window.flashAll(it.dataset.k);
+});
+
+// 初始同步右侧 pane（loadSaved 恢复后 class 可能带 hidden，需要纠正）
+window.showMenuPane(document.body.getAttribute('data-active-menu') || 'demo');
+</script>
+<!-- V2.0 导出回传提示浮层（独立于 #app/#specBody，避免被 Vue 覆盖或存进缓存） -->
+<div id="exportToast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] w-[420px] max-w-[92vw] bg-white rounded-xl shadow-2xl border border-slate-200 p-4">
+  <div class="flex items-start gap-3">
+    <div id="etIcon" class="text-2xl leading-none">✅</div>
+    <div class="flex-1 min-w-0">
+      <div id="etTitle" class="text-sm font-semibold text-slate-800">已导出需求说明（含你的修改）</div>
+      <div class="text-xs text-slate-500 mt-0.5 truncate">文件名：<span class="et-name font-mono text-blue-700"></span></div>
+      <div id="etHint" class="text-[11px] text-slate-400 mt-1">把文件交给 Agent，或点击下方复制回传话术</div>
+      <div class="flex gap-2 mt-2">
+        <button id="etCopyBtn" onclick="copyExportName()" class="h-7 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">复制回传话术</button>
+        <button onclick="closeExportToast()" class="h-7 px-3 rounded-lg border border-slate-200 text-xs text-slate-500 hover:border-blue-500">关闭</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- V2.0 导出选择弹窗：可编辑版 / 只读交付版 -->
+<div id="exportChoice" class="hidden fixed inset-0 z-[70] bg-black/40 flex items-center justify-center" onclick="closeExportChoice()">
+  <div class="w-[440px] max-w-[92vw] bg-white rounded-2xl shadow-2xl border border-slate-200 p-5" onclick="event.stopPropagation()">
+    <div class="text-sm font-bold text-slate-800 mb-1">导出哪种版本？</div>
+    <div class="text-xs text-slate-500 mb-4">可编辑版给自己继续改 / 回传；交付版发给研发，右侧说明锁定不可改。</div>
+    <button onclick="doExport('edit')" class="w-full h-11 mb-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold text-left px-4">📝 可编辑版（给自己）</button>
+    <button onclick="doExport('deliver')" class="w-full h-11 mb-3 rounded-xl border border-slate-200 hover:border-blue-500 text-slate-700 text-sm font-medium text-left px-4">📦 只读交付版（给研发 / 评审）</button>
+    <button onclick="closeExportChoice()" class="w-full h-9 rounded-xl text-slate-400 text-xs hover:text-slate-600">取消</button>
+  </div>
+</div>
+
+</body>
+</html>
